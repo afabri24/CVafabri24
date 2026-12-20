@@ -5,7 +5,7 @@ export type Lang = 'es' | 'en';
 export const contact = {
   github: 'https://github.com/afabri24',
   linkedin: 'https://www.linkedin.com/in/angel-fabrizio-franyutti-pulido-66058927b/',
-  email: '', // p. ej. 'tu@correo.com'
+  email: 'franyuttiafabri24@gmail.com',
   cvPdf: '', // p. ej. '/cv-angel-fabrizio.pdf' (pon el archivo en /public)
 };
 
