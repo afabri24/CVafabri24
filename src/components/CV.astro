@@ -1,0 +1,290 @@
+---
+import Particles from './Particles.astro';
+import { certifications, contact, getProjects, getText, languages, name, tools, type Lang } from '../data/content';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = getText(lang);
+const projects = getProjects(lang);
+const other = lang === 'es' ? 'en' : 'es';
+const site = Astro.site!;
+const fmtDate = (ym: string) =>
+  new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' }).format(new Date(`${ym}-15`));
+const firstName = name.split(' ').slice(0, 2).join(' ');
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{firstName} · {t.role}</title>
+    <meta name="description" content={t.meta} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(`/${lang}/`, site)} />
+    <link rel="alternate" hreflang={other} href={new URL(`/${other}/`, site)} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content={`${firstName} · ${t.role}`} />
+    <meta property="og:description" content={t.meta} />
+    <meta property="og:image" content={new URL('/avatar.jpg', site)} />
+    <meta property="og:url" content={new URL(`/${lang}/`, site)} />
+  </head>
+  <body>
+    <Particles />
+    <nav>
+      <div class="wrap nav-inner">
+        <a href="#top" class="brand">AF<span>.</span></a>
+        <div class="links">
+          <a href="#about">{t.nav.about}</a>
+          <a href="#skills">{t.nav.skills}</a>
+          <a href="#projects">{t.nav.projects}</a>
+          <a href="#education">{t.nav.education}</a>
+          <a href="#certs">{t.nav.certs}</a>
+          <a href="#contact">{t.nav.contact}</a>
+        </div>
+        <a href={`/${other}/`} class="lang" hreflang={other} lang={other}>{t.switchLabel}</a>
+      </div>
+    </nav>
+
+    <header id="top" class="wrap hero">
+      <img src="/avatar.jpg" alt={name} width="160" height="160" class="avatar" />
+      <div>
+        <p class="hello">{t.hello}</p>
+        <h1>{name}</h1>
+        <p class="role">{t.role}</p>
+        <p class="muted">{t.location}</p>
+        <div class="actions">
+          {contact.cvPdf && <a class="btn primary" href={contact.cvPdf} download>{t.downloadCv}</a>}
+          <a class="btn" href={contact.github} target="_blank" rel="noopener">GitHub</a>
+          {contact.linkedin && <a class="btn" href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+          {contact.email && <a class="btn" href={`mailto:${contact.email}`}>Email</a>}
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="about">
+        <h2>{t.nav.about}</h2>
+        {t.about.map((p) => <p class="lead">{p}</p>)}
+      </section>
+
+      <section id="skills">
+        <h2>{t.nav.skills}</h2>
+        <div class="skills">
+          <div>
+            <h3>{t.langsTitle}</h3>
+            <ul class="tags">{languages.map((l) => <li>{l}</li>)}</ul>
+          </div>
+          <div>
+            <h3>{t.toolsTitle}</h3>
+            <ul class="tags">{tools.map((l) => <li>{l}</li>)}</ul>
+          </div>
+          <div>
+            <h3>{t.interestsTitle}</h3>
+            <ul class="tags accent">{t.interests.map((l) => <li>{l}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="projects">
+        <h2>{t.nav.projects}</h2>
+        <div class="grid">
+          {projects.map((p) => (
+            <article class="card">
+              {p.image && <img src={p.image} alt={p.title} loading="lazy" />}
+              <div class="card-body">
+                <h3>
+                  {p.title}
+                  {p.status && <span class="badge">{p.status}</span>}
+                  {p.private && <span class="badge muted-badge">{t.private}</span>}
+                </h3>
+                <p>{p.desc}</p>
+                <ul class="highlights">{p.highlights.map((h) => <li>{h}</li>)}</ul>
+                <ul class="tags small">{p.tags.map((tag) => <li>{tag}</li>)}</ul>
+                {(p.demo || p.repo) && (
+                  <div class="card-links">
+                    {p.demo && <a href={p.demo} target="_blank" rel="noopener">{t.demo} ↗</a>}
+                    {p.repo && <a href={p.repo} target="_blank" rel="noopener">{p.repo2 ? 'Frontend' : t.repo} ↗</a>}
+                    {p.repo2 && <a href={p.repo2} target="_blank" rel="noopener">{t.repoBack} ↗</a>}
+                  </div>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="education">
+        <h2>{t.nav.education}</h2>
+        <div class="edu">
+          <h3>{t.degree}</h3>
+          <p class="muted">{t.school}</p>
+        </div>
+      </section>
+
+      <section id="certs">
+        <h2>{t.nav.certs}</h2>
+        <div class="certs">
+          {certifications.map((c) => (
+            <article class="cert">
+              {c.badge
+                ? <img src={c.badge} alt="" loading="lazy" width="80" height="80" />
+                : <span class="cert-icon" aria-hidden="true">{c.issuer[0]}</span>}
+              <div>
+                <h3>{c.name}</h3>
+                <p class="muted">{c.issuer}</p>
+                <p class="muted small">
+                  {fmtDate(c.date)}{c.expires && ` · ${t.expires} ${fmtDate(c.expires)}`}
+                  {c.id && <><br />ID: {c.id}</>}
+                </p>
+                {c.url
+                  ? <a href={c.url} target="_blank" rel="noopener">{t.verify} ↗</a>
+                  : c.cert && <a href={c.cert} target="_blank" rel="noopener">{t.viewCert} ↗</a>}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section id="contact" class="contact">
+        <h2>{t.nav.contact}</h2>
+        <p class="lead">{t.contactText}</p>
+        <div class="actions center">
+          {contact.email && <a class="btn primary" href={`mailto:${contact.email}`}>{contact.email}</a>}
+          {contact.linkedin && <a class="btn" href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a>}
+          <a class="btn" href={contact.github} target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wrap">© {new Date().getFullYear()} {name}</footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0b0b0f;
+    --panel: #15151c;
+    --line: #26262f;
+    --text: #ececf1;
+    --muted: #9a9aa8;
+    --accent: #ef4444;
+    --accent-soft: rgba(239, 68, 68, 0.12);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    isolation: isolate;
+    font: 16px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  a { color: inherit; }
+  a:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+  .muted { color: var(--muted); margin: 0; }
+
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(11, 11, 15, 0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; gap: 1rem; height: 3.75rem; }
+  .brand { font-weight: 800; font-size: 1.25rem; text-decoration: none; }
+  .brand span { color: var(--accent); }
+  /* En móvil los enlaces se desplazan horizontalmente en vez de ocultarse */
+  .links { display: flex; gap: 1.25rem; overflow-x: auto; flex: 1; justify-content: center; scrollbar-width: none; }
+  .links a { color: var(--muted); text-decoration: none; white-space: nowrap; font-size: 0.95rem; }
+  .links a:hover { color: var(--text); }
+  .lang {
+    font-size: 0.85rem; text-decoration: none; white-space: nowrap;
+    border: 1px solid var(--accent); color: var(--accent);
+    padding: 0.25rem 0.7rem; border-radius: 999px;
+  }
+  .lang:hover { background: var(--accent); color: #fff; }
+
+  .hero { display: flex; align-items: center; gap: 2.5rem; padding-top: 5rem; padding-bottom: 4rem; }
+  .avatar { border-radius: 50%; border: 3px solid var(--accent); flex-shrink: 0; }
+  .hello { color: var(--accent); font-weight: 600; margin: 0; }
+  h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; margin: 0.25rem 0; }
+  .role { font-size: 1.25rem; margin: 0 0 0.25rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .actions.center { justify-content: center; }
+  .btn {
+    display: inline-block; padding: 0.55rem 1.1rem; border-radius: 0.5rem;
+    border: 1px solid var(--line); background: var(--panel);
+    text-decoration: none; font-weight: 500;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  section { padding: 3rem 0; border-top: 1px solid var(--line); }
+  h2 { font-size: 1.6rem; margin: 0 0 1.5rem; }
+  h2::before { content: '# '; color: var(--accent); }
+  h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+  .lead { color: #c9c9d3; font-size: 1.05rem; max-width: 46rem; }
+
+  .skills { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tags li {
+    background: var(--panel); border: 1px solid var(--line);
+    padding: 0.3rem 0.7rem; border-radius: 0.4rem; font-size: 0.9rem;
+  }
+  .tags.accent li { background: var(--accent-soft); border-color: rgba(239, 68, 68, 0.4); }
+  .tags.small li { font-size: 0.78rem; padding: 0.15rem 0.55rem; }
+
+  .grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem;
+    overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.2s, transform 0.2s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card img { width: 100%; height: 10rem; object-fit: cover; object-position: top; background: #fff; }
+  .card-body { padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; flex: 1; }
+  .card-body h3 { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin: 0; }
+  .card-body p { color: #c9c9d3; margin: 0; }
+  .highlights { margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.9rem; flex: 1; display: grid; gap: 0.35rem; align-content: start; }
+  .highlights li::marker { color: var(--accent); }
+  .badge.muted-badge { color: var(--muted); background: rgba(255, 255, 255, 0.06); }
+  .badge {
+    font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--accent); background: var(--accent-soft); padding: 0.1rem 0.5rem; border-radius: 999px;
+  }
+  .card-links { display: flex; gap: 1rem; font-size: 0.9rem; }
+  .card-links a { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .card-links a:hover { text-decoration: underline; }
+
+  .edu { border-left: 3px solid var(--accent); padding-left: 1rem; }
+  .certs { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); }
+  .cert {
+    display: flex; align-items: center; gap: 1rem; padding: 1rem;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 0.75rem;
+  }
+  .cert { align-items: flex-start; }
+  .cert img, .cert-icon { width: 5rem; height: 5rem; object-fit: contain; flex-shrink: 0; }
+  .cert-icon {
+    display: grid; place-items: center; border-radius: 50%; font-size: 2rem; font-weight: 800;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(239, 68, 68, 0.4);
+  }
+  .cert > div { display: grid; gap: 0.2rem; }
+  .small { font-size: 0.85rem; }
+  .cert h3 { margin: 0; }
+  .cert a { color: var(--accent); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
+  .contact { text-align: center; }
+  .contact .lead { margin: 0 auto; }
+  footer { color: var(--muted); font-size: 0.85rem; text-align: center; padding: 2rem 1.25rem 3rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 640px) {
+    .hero { flex-direction: column; text-align: center; padding-top: 3rem; gap: 1.5rem; }
+    .actions { justify-content: center; }
+    .links { justify-content: flex-start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .card { transition: none; }
+    .card:hover { transform: none; }
+  }
+</style>
