@@ -18,23 +18,25 @@ export const certifications = [
   {
     name: 'Professional Cloud Architect', issuer: 'Google Cloud', date: '2026-07', expires: '2028-07',
     badge: '/certs/badge-cloud-architect.webp', cert: '/certs/cloud-architect.webp',
+    url: 'https://www.credly.com/badges/8159225e-28ea-4ad4-89b7-9abc30f0fe78/public_url',
   },
   {
     name: 'Certified Partner Specialist: Gemini Enterprise Agent Development', issuer: 'Google Cloud',
     date: '2026-11', expires: '2027-05', badge: '/certs/badge-gemini-agents.webp',
-    url: 'https://www.credly.com/go/4K1zS1sM',
+    url: 'https://www.credly.com/badges/df389304-d2f2-4afd-b57d-34c5267e5c9b/public_url',
   },
   {
     name: 'Certified Partner Specialist: Gemini Enterprise Deployment', issuer: 'Google Cloud',
     date: '2026-11', expires: '2027-05', badge: '/certs/badge-gemini-deployment.webp',
-    url: 'https://www.credly.com/go/k2JarSc1',
+    url: 'https://www.credly.com/badges/dd3952cd-85cc-4455-a73e-69ad4c46afc2/public_url',
   },
   {
     name: 'Checkout Pro', issuer: 'Mercado Pago Developers', date: '2026-12',
     badge: '/certs/badge-checkout-pro.png', cert: '/certs/checkout-pro.webp',
+    url: 'https://www.mercadopago.com.mx/partners/developers/certifications/certificate/cert_abf9abcbfbf611f1b09cce503b0af32f',
   },
-  { name: 'Google Cloud Computing Foundations', issuer: 'Google Cloud', date: '2024-11' },
-  { name: 'Google AI Essentials', issuer: 'Google', date: '2024-10', id: 'S8VAY6VNA9GF' },
+  { name: 'Google Cloud Computing Foundations', issuer: 'Google Cloud', date: '2024-11', url: 'https://www.credly.com/badges/28a16d2e-bf99-4290-aa94-091297f854dc/public_url' },
+  { name: 'Google AI Essentials', issuer: 'Google', date: '2024-10', id: 'S8VAY6VNA9GF', url: 'https://www.coursera.org/account/accomplishments/records/S8VAY6VNA9GF' },
 ];
 
 // private: true → se muestra "Repo privado" y no hay link al código.
